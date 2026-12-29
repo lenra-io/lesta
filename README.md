@@ -126,7 +126,7 @@ A path manager is based on two methods:
 There is three built-in PathManagers:
 - PageManager: handles pages. See the [dedicated section](#pagemanager) to learn more.
 - RobotsManager: handles the search engines `robots.txt` files.
-- SitemapManager: handles the search engines sitemap files.
+- SitemapManager: generates the [XML sitemap](#sitemapmanager).
 
 #### PageManager
 
@@ -136,6 +136,23 @@ A Website can have many PageManagers.
 A page manager needs a `pageLister` function that lists the website pages and a `pageRenderer` function that renders the pages.
 
 By default, the PageManager will handle `pug` files using the pugPageLister and pugPageRenderer.
+
+#### SitemapManager
+
+Lesta lists managed `.html` paths in `/sitemap.xml` and advertises it in `/robots.txt`.
+Directory indexes use the directory URL, so `index.html` becomes `/` and `fr/index.html` becomes `/fr/`.
+Suffix routes such as `index.fr.html` keep their filenames.
+Express and Nginx replace `!BASE_URL!` with the site's origin when serving the file.
+
+Each `<lastmod>` uses the committer date of the latest Git commit affecting the selected view.
+For example, the French page uses `index.fr.pug` when present and falls back to `index.pug`.
+Only the view's available Git history counts. Uncommitted edits and changes to shared layouts,
+includes or translation files do not update this date. A shallow checkout can limit the history.
+If Git, a tracked source or its history is unavailable, the URL is still listed without `<lastmod>`.
+
+Custom path managers can optionally record a source file with `sources?.set(outputPath, sourceFile)`
+in `getManagedPaths(configuration, sources)`. Both built-in generators pass this map to the
+sitemap in `build` options alongside `paths`. Managers that only return paths continue to work.
 
 ### Generator
 
